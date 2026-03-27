@@ -13,6 +13,14 @@ Build an industry-grade time series modeling software to analyze and predict wor
 1. **Manager/HR Leader**: Sees executive overview, employee directory, performance analytics, attrition risk, ML insights, leaderboard
 2. **Employee**: Sees own performance dashboard, leaderboard with personal ranking
 
+## Design System (Overhauled March 27, 2026)
+- Dark sidebar (#1A1D23) with no branding, nav items start from top
+- Warm off-white background (#F5F5F0)
+- Teal (#0D9373) + Violet (#7C3AED) + Orange (#E8864A) accent system
+- Outfit headings + DM Sans body fonts
+- Micro-animations, glass-morphism cards, gradient accent bars
+- Emergent badge hidden via CSS
+
 ## What's Been Implemented (March 27, 2026)
 - Login page with split-screen design, role-based auth (Manager: admin/admin123, Employee: EmployeeNumber/emp123)
 - Executive Overview Dashboard with 8 KPIs, tenure-performance chart, department distribution

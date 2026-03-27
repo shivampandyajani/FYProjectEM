@@ -3,7 +3,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, TrendingUp, AlertTriangle, Brain,
-  Trophy, LogOut, ChevronLeft, ChevronRight, User, PanelLeftClose, PanelLeft
+  Trophy, LogOut, ChevronLeft, ChevronRight, User, PanelLeftClose, PanelLeft,
+  Building, DollarSign
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 
@@ -12,6 +13,8 @@ const managerNav = [
   { path: '/directory', icon: Users, label: 'Employee Directory' },
   { path: '/performance', icon: TrendingUp, label: 'Performance Trends' },
   { path: '/attrition', icon: AlertTriangle, label: 'Attrition Risk' },
+  { path: '/workforce', icon: Building, label: 'Workforce Analytics' },
+  { path: '/compensation', icon: DollarSign, label: 'Compensation' },
   { path: '/ml-insights', icon: Brain, label: 'Model Insights' },
   { path: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
 ];

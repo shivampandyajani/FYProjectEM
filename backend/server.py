@@ -79,22 +79,23 @@ async def startup():
     logger.info("ML models trained successfully")
 
     # Seed users into DB
+    # Always ensure manager account exists
+    mgr_exists = await db.users.count_documents({"username": "admin"})
+    if mgr_exists == 0:
+        pw_hash = bcrypt.hashpw("admin123".encode(), bcrypt.gensalt()).decode()
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()),
+            "username": "admin",
+            "password_hash": pw_hash,
+            "role": "manager",
+            "name": "HR Manager",
+            "employee_number": None
+        })
+        logger.info("Manager account seeded")
+
     existing_emp_users = await db.users.count_documents({"role": "employee"})
     if existing_emp_users == 0:
-        logger.info("Seeding user accounts...")
-        # Manager account
-        mgr_exists = await db.users.count_documents({"username": "admin"})
-        if mgr_exists == 0:
-            pw_hash = bcrypt.hashpw("admin123".encode(), bcrypt.gensalt()).decode()
-            await db.users.insert_one({
-                "id": str(uuid.uuid4()),
-                "username": "admin",
-                "password_hash": pw_hash,
-                "role": "manager",
-                "name": "HR Manager",
-                "employee_number": None
-            })
-
+        logger.info("Seeding employee accounts...")
         # Employee accounts from dataset
         employees = ml_engine.get_all_employees()
         emp_pw_hash = bcrypt.hashpw("emp123".encode(), bcrypt.gensalt()).decode()
@@ -244,7 +245,12 @@ async def ml_insights(user=Depends(get_current_user)):
         "roc_data": ml_engine.roc_data,
         "pr_curves": ml_engine.pr_curves,
         "prediction_distributions": ml_engine.prediction_distributions,
-        "training_meta": ml_engine.training_meta
+        "training_meta": ml_engine.training_meta,
+        "calibration_data": ml_engine.calibration_data,
+        "cv_fold_metrics": ml_engine.cv_fold_metrics,
+        "per_class_metrics": ml_engine.per_class_metrics,
+        "feature_correlations": ml_engine.feature_correlations,
+        "threshold_analysis": ml_engine.threshold_analysis,
     }
 
 # ---- Employee Routes ----
@@ -313,16 +319,69 @@ async def get_employee(employee_number: int, user=Depends(get_current_user)):
             "level_avg_income": round(float(level_peers['MonthlyIncome'].mean()), 0),
             "dept_median_income": round(float(dept_peers['MonthlyIncome'].median()), 0),
             "income_percentile": round(float((dept_peers['MonthlyIncome'] < row['MonthlyIncome']).mean() * 100), 1),
+            "role_income_percentile": round(float((role_peers['MonthlyIncome'] < row['MonthlyIncome']).mean() * 100), 1),
+            "level_income_percentile": round(float((level_peers['MonthlyIncome'] < row['MonthlyIncome']).mean() * 100), 1),
+            "dept_avg_tenure": round(float(dept_peers['YearsAtCompany'].mean()), 1),
+            "role_avg_tenure": round(float(role_peers['YearsAtCompany'].mean()), 1),
+            "dept_avg_age": round(float(dept_peers['Age'].mean()), 1),
+            "dept_avg_wlb": round(float(dept_peers['WorkLifeBalance'].mean()), 2),
+            "dept_avg_env_sat": round(float(dept_peers['EnvironmentSatisfaction'].mean()), 2),
+            "level_count": int(len(level_peers)),
+        }
+
+        # Engagement metrics
+        emp['engagement_metrics'] = {
+            "engagement_score": round(float(row['JobInvolvement'] * row['JobSatisfaction']), 1),
+            "satisfaction_index": round(float((row['JobSatisfaction'] + row['EnvironmentSatisfaction'] + row['RelationshipSatisfaction'] + row['WorkLifeBalance']) / 4), 2),
+            "dept_avg_engagement": round(float((dept_peers['JobInvolvement'] * dept_peers['JobSatisfaction']).mean()), 1),
+            "involvement_level": "High" if row['JobInvolvement'] >= 3 else "Medium" if row['JobInvolvement'] >= 2 else "Low",
+            "satisfaction_level": "High" if row['JobSatisfaction'] >= 3 else "Medium" if row['JobSatisfaction'] >= 2 else "Low",
+        }
+
+        # Career trajectory
+        emp['career_trajectory'] = {
+            "years_per_company": round(float(row['TotalWorkingYears'] / max(row['NumCompaniesWorked'], 1)), 1),
+            "growth_rate": round(float(row['JobLevel'] / max(row['TotalWorkingYears'], 1)), 2),
+            "promotion_frequency": round(float(row['YearsAtCompany'] / max(row['YearsSinceLastPromotion'], 1)), 1) if row['YearsSinceLastPromotion'] > 0 else 0,
+            "role_stability_years": int(row['YearsInCurrentRole']),
+            "manager_stability_years": int(row['YearsWithCurrManager']),
+            "companies_worked": int(row['NumCompaniesWorked']),
+            "total_experience": int(row['TotalWorkingYears']),
+            "career_stage": "Early" if row['TotalWorkingYears'] <= 5 else "Mid" if row['TotalWorkingYears'] <= 15 else "Senior" if row['TotalWorkingYears'] <= 25 else "Executive",
+            "dept_peers_promoted_faster": round(float((dept_peers['YearsSinceLastPromotion'] < row['YearsSinceLastPromotion']).mean() * 100), 1),
+        }
+
+        # Compensation analysis
+        emp['compensation_analysis'] = {
+            "annual_income": int(row['MonthlyIncome'] * 12),
+            "daily_rate": int(row['DailyRate']),
+            "hourly_rate": int(row['HourlyRate']),
+            "total_compensation_rank": round(float((dept_peers['MonthlyIncome'] < row['MonthlyIncome']).mean() * 100), 1),
+            "salary_hike_vs_avg": round(float(row['PercentSalaryHike'] - dept_peers['PercentSalaryHike'].mean()), 1),
+            "stock_option_level": int(row['StockOptionLevel']),
+            "has_stock_options": bool(row['StockOptionLevel'] > 0),
+            "pay_equity_ratio": round(float(row['MonthlyIncome'] / max(role_peers['MonthlyIncome'].mean(), 1)), 2),
         }
 
         # Risk factors
         emp['risk_factors'] = ml_engine.get_employee_risk_factors(employee_number)
+
+        # Retention recommendations
+        emp['retention_recommendations'] = ml_engine.get_employee_retention_recommendations(employee_number)
 
     return emp
 
 @api_router.get("/leaderboard")
 async def get_leaderboard(user=Depends(get_current_user)):
     return ml_engine.get_leaderboard()
+
+@api_router.get("/workforce-analytics")
+async def workforce_analytics(user=Depends(require_manager)):
+    return ml_engine.get_workforce_analytics()
+
+@api_router.get("/compensation-analytics")
+async def compensation_analytics(user=Depends(require_manager)):
+    return ml_engine.get_compensation_analytics()
 
 @api_router.get("/filters")
 async def get_filters(user=Depends(get_current_user)):

@@ -54,4 +54,12 @@ export const leaderboardAPI = {
   get: () => api.get('/leaderboard'),
 };
 
+export const workforceAPI = {
+  analytics: () => api.get('/workforce-analytics'),
+};
+
+export const compensationAPI = {
+  analytics: () => api.get('/compensation-analytics'),
+};
+
 export default api;

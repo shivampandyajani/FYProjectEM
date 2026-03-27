@@ -7,6 +7,8 @@ import DirectoryPage from './pages/manager/DirectoryPage';
 import PerformancePage from './pages/manager/PerformancePage';
 import AttritionPage from './pages/manager/AttritionPage';
 import MLInsightsPage from './pages/manager/MLInsightsPage';
+import WorkforcePage from './pages/manager/WorkforcePage';
+import CompensationPage from './pages/manager/CompensationPage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import MyPerformancePage from './pages/employee/MyPerformancePage';
 import EmployeeProfilePage from './pages/EmployeeProfilePage';
@@ -31,6 +33,8 @@ function AppRoutes() {
         <Route path="/directory" element={<ProtectedRoute requireManager><DirectoryPage /></ProtectedRoute>} />
         <Route path="/performance" element={<ProtectedRoute requireManager><PerformancePage /></ProtectedRoute>} />
         <Route path="/attrition" element={<ProtectedRoute requireManager><AttritionPage /></ProtectedRoute>} />
+        <Route path="/workforce" element={<ProtectedRoute requireManager><WorkforcePage /></ProtectedRoute>} />
+        <Route path="/compensation" element={<ProtectedRoute requireManager><CompensationPage /></ProtectedRoute>} />
         <Route path="/ml-insights" element={<ProtectedRoute><MLInsightsPage /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
         <Route path="/my-performance" element={<ProtectedRoute><MyPerformancePage /></ProtectedRoute>} />

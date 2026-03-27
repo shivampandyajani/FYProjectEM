@@ -241,7 +241,10 @@ async def ml_insights(user=Depends(get_current_user)):
         "metrics": ml_engine.metrics,
         "feature_importance": ml_engine.feature_importance,
         "confusion_matrices": ml_engine.confusion_matrices,
-        "roc_data": ml_engine.roc_data
+        "roc_data": ml_engine.roc_data,
+        "pr_curves": ml_engine.pr_curves,
+        "prediction_distributions": ml_engine.prediction_distributions,
+        "training_meta": ml_engine.training_meta
     }
 
 # ---- Employee Routes ----
@@ -288,13 +291,13 @@ async def get_employee(employee_number: int, user=Depends(get_current_user)):
     if not emp:
         raise HTTPException(status_code=404, detail="Employee not found")
 
-    # Get time series data for this employee's cohort
     df = ml_engine.df
     emp_data = df[df['EmployeeNumber'] == employee_number]
     if len(emp_data) > 0:
         row = emp_data.iloc[0]
         dept_peers = df[df['Department'] == row['Department']]
         role_peers = df[df['JobRole'] == row['JobRole']]
+        level_peers = df[df['JobLevel'] == row['JobLevel']]
 
         emp['peer_comparison'] = {
             "dept_avg_income": round(float(dept_peers['MonthlyIncome'].mean()), 0),
@@ -303,7 +306,17 @@ async def get_employee(employee_number: int, user=Depends(get_current_user)):
             "role_avg_income": round(float(role_peers['MonthlyIncome'].mean()), 0),
             "role_avg_satisfaction": round(float(role_peers['JobSatisfaction'].mean()), 2),
             "role_avg_performance": round(float(role_peers['PerformanceRating'].mean()), 2),
+            "dept_count": int(len(dept_peers)),
+            "role_count": int(len(role_peers)),
+            "dept_attrition_rate": round(float((dept_peers['Attrition'] == 'Yes').mean()), 3),
+            "role_attrition_rate": round(float((role_peers['Attrition'] == 'Yes').mean()), 3),
+            "level_avg_income": round(float(level_peers['MonthlyIncome'].mean()), 0),
+            "dept_median_income": round(float(dept_peers['MonthlyIncome'].median()), 0),
+            "income_percentile": round(float((dept_peers['MonthlyIncome'] < row['MonthlyIncome']).mean() * 100), 1),
         }
+
+        # Risk factors
+        emp['risk_factors'] = ml_engine.get_employee_risk_factors(employee_number)
 
     return emp
 

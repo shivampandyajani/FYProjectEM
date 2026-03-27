@@ -79,25 +79,28 @@ async def startup():
     logger.info("ML models trained successfully")
 
     # Seed users into DB
-    existing = await db.users.count_documents({})
-    if existing == 0:
+    existing_emp_users = await db.users.count_documents({"role": "employee"})
+    if existing_emp_users == 0:
         logger.info("Seeding user accounts...")
         # Manager account
-        pw_hash = bcrypt.hashpw("admin123".encode(), bcrypt.gensalt()).decode()
-        await db.users.insert_one({
-            "id": str(uuid.uuid4()),
-            "username": "admin",
-            "password_hash": pw_hash,
-            "role": "manager",
-            "name": "HR Manager",
-            "employee_number": None
-        })
+        mgr_exists = await db.users.count_documents({"username": "admin"})
+        if mgr_exists == 0:
+            pw_hash = bcrypt.hashpw("admin123".encode(), bcrypt.gensalt()).decode()
+            await db.users.insert_one({
+                "id": str(uuid.uuid4()),
+                "username": "admin",
+                "password_hash": pw_hash,
+                "role": "manager",
+                "name": "HR Manager",
+                "employee_number": None
+            })
 
-        # Employee accounts from dataset (first 20 for demo + specific ones)
+        # Employee accounts from dataset
         employees = ml_engine.get_all_employees()
         emp_pw_hash = bcrypt.hashpw("emp123".encode(), bcrypt.gensalt()).decode()
+        user_docs = []
         for emp in employees:
-            await db.users.insert_one({
+            user_docs.append({
                 "id": str(uuid.uuid4()),
                 "username": str(emp['employee_number']),
                 "password_hash": emp_pw_hash,
@@ -105,8 +108,9 @@ async def startup():
                 "name": f"Employee #{emp['employee_number']}",
                 "employee_number": emp['employee_number']
             })
-
-        logger.info(f"Seeded {len(employees) + 1} user accounts")
+        if user_docs:
+            await db.users.insert_many(user_docs)
+        logger.info(f"Seeded {len(user_docs) + 1} user accounts")
 
     # Cache employee data
     emp_count = await db.employees.count_documents({})

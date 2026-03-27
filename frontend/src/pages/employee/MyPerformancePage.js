@@ -3,23 +3,22 @@ import { useAuth } from '../../contexts/AuthContext';
 import { employeeAPI, leaderboardAPI } from '../../lib/api';
 import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
-import { Progress } from '../../components/ui/progress';
 import {
   Star, DollarSign, Clock, Briefcase, TrendingUp, Heart,
-  Shield, AlertTriangle, ShieldAlert, Trophy, BarChart3
+  Shield, AlertTriangle, ShieldAlert, Trophy, Zap, GraduationCap, MapPin, Users
 } from 'lucide-react';
 import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend
 } from 'recharts';
 
 const riskConfig = {
-  Low: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: Shield, label: 'Your position is stable' },
-  Medium: { cls: 'bg-amber-50 text-amber-700 border-amber-200', icon: AlertTriangle, label: 'Some factors need attention' },
-  High: { cls: 'bg-red-50 text-red-700 border-red-200', icon: ShieldAlert, label: 'Consider discussing with your manager' },
+  Low: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/50', icon: Shield, msg: 'Your position looks stable.' },
+  Medium: { cls: 'bg-amber-50 text-amber-700 border-amber-200/50', icon: AlertTriangle, msg: 'Some factors need attention.' },
+  High: { cls: 'bg-red-50 text-red-700 border-red-200/50', icon: ShieldAlert, msg: 'Consider speaking with your manager.' },
 };
 
-const satisfactionLabels = { 1: 'Low', 2: 'Medium', 3: 'High', 4: 'Very High' };
+const eduLabels = { 1: 'Below College', 2: 'College', 3: "Bachelor's", 4: "Master's", 5: 'Doctorate' };
 
 export default function MyPerformancePage() {
   const { user } = useAuth();
@@ -30,21 +29,19 @@ export default function MyPerformancePage() {
 
   useEffect(() => {
     if (!user?.employee_number) return;
-    Promise.all([
-      employeeAPI.get(user.employee_number),
-      leaderboardAPI.get()
-    ]).then(([empRes, lbRes]) => {
-      setEmp(empRes.data);
-      const leaders = lbRes.data;
-      setTotalRanked(leaders.length);
-      const idx = leaders.findIndex(l => l.employee_number === user.employee_number);
-      setMyRank(idx >= 0 ? idx + 1 : null);
-      setLoading(false);
-    }).catch(() => setLoading(false));
+    Promise.all([employeeAPI.get(user.employee_number), leaderboardAPI.get()])
+      .then(([empRes, lbRes]) => {
+        setEmp(empRes.data);
+        const leaders = lbRes.data;
+        setTotalRanked(leaders.length);
+        const idx = leaders.findIndex(l => l.employee_number === user.employee_number);
+        setMyRank(idx >= 0 ? idx + 1 : null);
+        setLoading(false);
+      }).catch(() => setLoading(false));
   }, [user]);
 
-  if (loading) return <div className="flex items-center justify-center h-96"><div className="w-8 h-8 border-2 border-blue-900 border-t-transparent rounded-full animate-spin" /></div>;
-  if (!emp) return <div className="text-center py-20 text-slate-500">Could not load your profile</div>;
+  if (loading) return <div className="flex items-center justify-center h-[60vh]"><div className="w-7 h-7 border-[2.5px] border-teal-600 border-t-transparent rounded-full animate-spin" /></div>;
+  if (!emp) return <div className="text-center py-20 text-[#9DA1A9]">Could not load your profile</div>;
 
   const rc = riskConfig[emp.risk_level] || riskConfig.Low;
   const RiskIcon = rc.icon;
@@ -64,99 +61,109 @@ export default function MyPerformancePage() {
 
   return (
     <div data-testid="my-performance-page">
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900" style={{ fontFamily: 'Manrope' }}>My Performance</h1>
-        <p className="text-sm text-slate-500 mt-1">Your personal performance dashboard and insights</p>
+      <div className="mb-7">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1A1D23]" style={{ fontFamily: 'Outfit' }}>My Performance</h1>
+        <p className="text-sm text-[#9DA1A9] mt-1">Your personal performance dashboard and career insights</p>
       </div>
 
-      {/* Header Card */}
-      <Card className="bg-white border border-slate-200 mb-6 animate-fade-up">
+      {/* Hero Card */}
+      <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl mb-5 animate-fade-up overflow-hidden">
+        <div className="h-[3px] bg-gradient-to-r from-teal-500 via-violet-500 to-orange-400" />
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start gap-5">
-            <div className="w-14 h-14 rounded-xl bg-blue-900 flex items-center justify-center shrink-0">
-              <span className="text-lg font-bold text-white" style={{ fontFamily: 'Manrope' }}>{emp.employee_number}</span>
+            <div className="w-14 h-14 rounded-2xl bg-[#1A1D23] flex items-center justify-center shrink-0">
+              <span className="text-lg font-extrabold text-white" style={{ fontFamily: 'Outfit' }}>{emp.employee_number}</span>
             </div>
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-slate-900 mb-0.5" style={{ fontFamily: 'Manrope' }}>Employee #{emp.employee_number}</h2>
-              <p className="text-sm text-slate-600">{emp.job_role} &middot; {emp.department} &middot; Level {emp.job_level}</p>
-              <div className="flex flex-wrap gap-3 mt-3">
-                <Badge className={`${rc.cls} text-xs font-medium gap-1`}>
-                  <RiskIcon className="w-3 h-3" /> {rc.label}
-                </Badge>
-                {myRank && (
-                  <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-xs gap-1">
-                    <Trophy className="w-3 h-3" /> Ranked #{myRank} of {totalRanked}
-                  </Badge>
-                )}
+              <h2 className="text-lg font-extrabold text-[#1A1D23] mb-0.5" style={{ fontFamily: 'Outfit' }}>Employee #{emp.employee_number}</h2>
+              <p className="text-[13px] text-[#5A5D65]">{emp.job_role} &middot; {emp.department} &middot; Level {emp.job_level}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <Badge className={`${rc.cls} text-[11px] font-medium gap-1 border`}><RiskIcon className="w-3 h-3" /> {rc.msg}</Badge>
+                {myRank && <Badge className="bg-amber-50 text-amber-700 border-amber-200/50 text-[11px] gap-1 border"><Trophy className="w-3 h-3" /> Ranked #{myRank} of {totalRanked}</Badge>}
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-slate-500 mb-1">Your Rating</p>
+            <div className="text-right shrink-0">
+              <p className="text-[10px] text-[#C4C9D2] uppercase tracking-wide mb-1">Your Rating</p>
               <div className="flex items-center gap-0.5">
-                {[1, 2, 3, 4].map(i => (
-                  <Star key={i} className={`w-5 h-5 ${i <= emp.performance_rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200'}`} />
-                ))}
+                {[1, 2, 3, 4].map(i => <Star key={i} className={`w-5 h-5 ${i <= emp.performance_rating ? 'text-amber-400 fill-amber-400' : 'text-[#E5E5E0]'}`} />)}
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {/* Key Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
         {[
-          { icon: DollarSign, label: 'Monthly Income', value: `$${emp.monthly_income.toLocaleString()}`, color: 'green' },
-          { icon: TrendingUp, label: 'Last Salary Hike', value: `${emp.percent_salary_hike}%`, color: 'blue' },
-          { icon: Clock, label: 'Company Tenure', value: `${emp.years_at_company} years`, color: 'slate' },
-          { icon: Briefcase, label: 'Total Experience', value: `${emp.total_working_years} years`, color: 'amber' },
+          { icon: DollarSign, label: 'Monthly Income', value: `$${emp.monthly_income.toLocaleString()}`, accent: 'bg-emerald-50', accentLine: 'bg-emerald-500' },
+          { icon: TrendingUp, label: 'Last Salary Hike', value: `${emp.percent_salary_hike}%`, accent: 'bg-violet-50', accentLine: 'bg-violet-500' },
+          { icon: Clock, label: 'Company Tenure', value: `${emp.years_at_company} years`, accent: 'bg-blue-50', accentLine: 'bg-blue-500' },
+          { icon: Briefcase, label: 'Total Experience', value: `${emp.total_working_years} years`, accent: 'bg-orange-50', accentLine: 'bg-orange-500' },
         ].map((stat, i) => (
-          <Card key={stat.label} className={`bg-white border border-slate-200 animate-fade-up`} style={{ animationDelay: `${i * 50}ms` }}>
+          <Card key={stat.label} className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up overflow-hidden" style={{ animationDelay: `${(i + 1) * 40}ms` }}>
+            <div className={`h-[3px] ${stat.accentLine}`} />
             <CardContent className="p-4">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 ${
-                stat.color === 'green' ? 'bg-emerald-50 text-emerald-700' :
-                stat.color === 'blue' ? 'bg-blue-50 text-blue-900' :
-                stat.color === 'amber' ? 'bg-amber-50 text-amber-600' : 'bg-slate-50 text-slate-600'
-              }`}>
-                <stat.icon className="w-4 h-4" strokeWidth={1.5} />
-              </div>
-              <p className="text-xs text-slate-500">{stat.label}</p>
-              <p className="text-lg font-bold text-slate-900" style={{ fontFamily: 'Manrope' }}>{stat.value}</p>
+              <stat.icon className="w-4 h-4 text-[#7A7D85] mb-2" strokeWidth={1.75} />
+              <p className="text-[11px] text-[#9DA1A9]">{stat.label}</p>
+              <p className="text-lg font-bold text-[#1A1D23]" style={{ fontFamily: 'Outfit' }}>{stat.value}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Satisfaction Radar */}
-        <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '200ms' }}>
+      {/* Personal Info + Radar + Comparison */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
           <CardContent className="p-5">
-            <h3 className="text-sm font-semibold text-slate-800 mb-1" style={{ fontFamily: 'Manrope' }}>Your Satisfaction Profile</h3>
-            <p className="text-xs text-slate-500 mb-3">How you rate across different workplace dimensions</p>
+            <p className="text-[10px] font-semibold text-[#9DA1A9] uppercase tracking-wider mb-3">Personal Details</p>
+            <div className="space-y-0">
+              {[
+                { icon: Users, label: 'Marital Status', val: emp.marital_status },
+                { icon: GraduationCap, label: 'Education', val: `${eduLabels[emp.education]} - ${emp.education_field}` },
+                { icon: MapPin, label: 'Distance to Office', val: `${emp.distance_from_home} miles` },
+                { icon: Zap, label: 'Overtime', val: emp.overtime },
+                { icon: Briefcase, label: 'Travel', val: emp.business_travel.replace('_', ' ') },
+                { icon: Heart, label: 'Gender', val: emp.gender },
+              ].map(item => (
+                <div key={item.label} className="flex items-center justify-between py-2 border-b border-[#ECECEA] last:border-0">
+                  <div className="flex items-center gap-2">
+                    <item.icon className="w-3.5 h-3.5 text-[#C4C9D2]" strokeWidth={1.75} />
+                    <span className="text-[12px] text-[#7A7D85]">{item.label}</span>
+                  </div>
+                  <span className="text-[12px] font-semibold text-[#1A1D23]">{item.val}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '250ms' }}>
+          <CardContent className="p-5">
+            <p className="text-[10px] font-semibold text-[#9DA1A9] uppercase tracking-wider mb-3">Your Satisfaction Profile</p>
             <ResponsiveContainer width="100%" height={260}>
               <RadarChart data={radarData}>
-                <PolarGrid stroke="#E2E8F0" />
-                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: '#64748B' }} />
-                <PolarRadiusAxis tick={{ fontSize: 9, fill: '#94A3B8' }} domain={[0, 4]} />
-                <Radar dataKey="value" stroke="#1E3A8A" fill="#1E3A8A" fillOpacity={0.15} strokeWidth={2} />
+                <PolarGrid stroke="#ECECEA" />
+                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: '#7A7D85' }} />
+                <PolarRadiusAxis tick={{ fontSize: 8, fill: '#C4C9D2' }} domain={[0, 4]} />
+                <Radar dataKey="value" stroke="#0D9373" fill="#0D9373" fillOpacity={0.12} strokeWidth={2} />
               </RadarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Department Comparison */}
         {compData.length > 0 && (
-          <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '250ms' }}>
+          <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '300ms' }}>
             <CardContent className="p-5">
-              <h3 className="text-sm font-semibold text-slate-800 mb-1" style={{ fontFamily: 'Manrope' }}>You vs Department Average</h3>
-              <p className="text-xs text-slate-500 mb-3">See how you compare with your peers</p>
+              <p className="text-[10px] font-semibold text-[#9DA1A9] uppercase tracking-wider mb-3">You vs Department Average</p>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={compData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis dataKey="metric" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} domain={[0, 4]} />
-                  <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #E2E8F0' }} />
-                  <Bar dataKey="you" fill="#1E3A8A" radius={[4, 4, 0, 0]} barSize={32} name="You" />
-                  <Bar dataKey="deptAvg" fill="#93C5FD" radius={[4, 4, 0, 0]} barSize={32} name="Dept. Average" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ECECEA" vertical={false} />
+                  <XAxis dataKey="metric" tick={{ fontSize: 10, fill: '#9DA1A9' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: '#9DA1A9' }} axisLine={false} tickLine={false} domain={[0, 4]} />
+                  <Tooltip contentStyle={{ fontSize: 11, borderRadius: 10, border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }} />
+                  <Bar dataKey="you" fill="#0D9373" radius={[4, 4, 0, 0]} barSize={28} name="You" />
+                  <Bar dataKey="deptAvg" fill="#C4C9D2" radius={[4, 4, 0, 0]} barSize={28} name="Dept. Average" />
+                  <Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 10 }} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -165,42 +172,26 @@ export default function MyPerformancePage() {
       </div>
 
       {/* Career Progress */}
-      <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '300ms' }}>
+      <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '350ms' }}>
         <CardContent className="p-5">
-          <h3 className="text-sm font-semibold text-slate-800 mb-4" style={{ fontFamily: 'Manrope' }}>Career Progress</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-600">Time in Current Role</span>
-                  <span className="font-semibold text-slate-800">{emp.years_in_current_role} yrs</span>
+          <p className="text-xs font-semibold text-[#7A7D85] uppercase tracking-wide mb-4">Career Progress</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+            {[
+              { label: 'Time in Current Role', val: emp.years_in_current_role, max: Math.max(emp.years_at_company, 1), unit: 'yrs' },
+              { label: 'Since Last Promotion', val: emp.years_since_last_promotion, max: 5, unit: 'yrs' },
+              { label: 'With Current Manager', val: emp.years_with_curr_manager, max: Math.max(emp.years_at_company, 1), unit: 'yrs' },
+              { label: 'Training Sessions (Last Year)', val: emp.training_times_last_year, max: 6, unit: 'of 6' },
+            ].map(item => (
+              <div key={item.label}>
+                <div className="flex justify-between text-[12px] mb-1.5">
+                  <span className="text-[#7A7D85]">{item.label}</span>
+                  <span className="font-semibold text-[#1A1D23]">{item.val} {item.unit}</span>
                 </div>
-                <Progress value={(emp.years_in_current_role / Math.max(emp.years_at_company, 1)) * 100} className="h-1.5" />
-              </div>
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-600">Since Last Promotion</span>
-                  <span className="font-semibold text-slate-800">{emp.years_since_last_promotion} yrs</span>
+                <div className="w-full h-1.5 bg-[#ECECEA] rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-teal-500 to-teal-400 rounded-full transition-all" style={{ width: `${Math.min((item.val / item.max) * 100, 100)}%` }} />
                 </div>
-                <Progress value={Math.min((emp.years_since_last_promotion / 5) * 100, 100)} className="h-1.5" />
               </div>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-600">Time with Current Manager</span>
-                  <span className="font-semibold text-slate-800">{emp.years_with_curr_manager} yrs</span>
-                </div>
-                <Progress value={(emp.years_with_curr_manager / Math.max(emp.years_at_company, 1)) * 100} className="h-1.5" />
-              </div>
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-600">Training Sessions (Last Year)</span>
-                  <span className="font-semibold text-slate-800">{emp.training_times_last_year} of 6</span>
-                </div>
-                <Progress value={(emp.training_times_last_year / 6) * 100} className="h-1.5" />
-              </div>
-            </div>
+            ))}
           </div>
         </CardContent>
       </Card>

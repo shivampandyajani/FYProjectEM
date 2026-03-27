@@ -3,9 +3,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, TrendingUp, AlertTriangle, Brain,
-  Trophy, LogOut, ChevronLeft, ChevronRight, Activity, User
+  Trophy, LogOut, ChevronLeft, ChevronRight, User, PanelLeftClose, PanelLeft
 } from 'lucide-react';
-import { Button } from '../components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 
 const managerNav = [
@@ -34,67 +33,62 @@ export default function Sidebar() {
     <TooltipProvider delayDuration={0}>
       <aside
         data-testid="sidebar-nav"
-        className={`h-screen sticky top-0 flex flex-col border-r border-slate-200 bg-white transition-all duration-200 ${collapsed ? 'w-[68px]' : 'w-[240px]'}`}
+        className={`h-screen sticky top-0 flex flex-col bg-[#1A1D23] transition-all duration-300 ease-in-out ${collapsed ? 'w-[60px]' : 'w-[220px]'}`}
       >
-        {/* Logo */}
-        <div className="flex items-center gap-2.5 px-4 h-16 border-b border-slate-200 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-blue-900 flex items-center justify-center shrink-0">
-            <Activity className="w-4 h-4 text-white" />
-          </div>
-          {!collapsed && <span className="font-bold text-lg tracking-tight text-slate-900" style={{fontFamily:'Manrope'}}>PerforML</span>}
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
-          {navItems.map((item) => (
+        {/* Nav - starts right from top */}
+        <nav className="flex-1 pt-4 px-2 space-y-1 overflow-y-auto">
+          {navItems.map((item, idx) => (
             <Tooltip key={item.path}>
               <TooltipTrigger asChild>
                 <NavLink
                   to={item.path}
                   data-testid={`nav-${item.path.slice(1)}`}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-all duration-200 ${
+                    `group flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 animate-slide-in ${
                       isActive
-                        ? 'bg-blue-900 text-white'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    } ${collapsed ? 'justify-center' : ''}`
+                        ? 'bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-lg shadow-teal-600/20'
+                        : 'text-[#8B8F97] hover:text-white hover:bg-white/[0.06]'
+                    } ${collapsed ? 'justify-center px-0' : ''}`
                   }
+                  style={{ animationDelay: `${idx * 40}ms` }}
                 >
-                  <item.icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.5} />
-                  {!collapsed && <span>{item.label}</span>}
+                  <item.icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
                 </NavLink>
               </TooltipTrigger>
-              {collapsed && <TooltipContent side="right"><p>{item.label}</p></TooltipContent>}
+              {collapsed && (
+                <TooltipContent side="right" className="bg-[#1A1D23] text-white border-[#2A2D35] text-xs">
+                  <p>{item.label}</p>
+                </TooltipContent>
+              )}
             </Tooltip>
           ))}
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-slate-200 p-3 space-y-2">
+        <div className="border-t border-white/[0.06] p-2.5 space-y-1.5">
           {!collapsed && (
-            <div className="px-2 py-1.5">
-              <p className="text-xs font-semibold text-slate-800 truncate">{user?.name}</p>
-              <p className="text-xs text-slate-500 capitalize">{user?.role}</p>
+            <div className="px-2.5 py-2 rounded-lg bg-white/[0.04]">
+              <p className="text-xs font-semibold text-white/90 truncate">{user?.name}</p>
+              <p className="text-[11px] text-[#8B8F97] capitalize">{user?.role}</p>
             </div>
           )}
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost" size="sm"
+            <button
               onClick={handleLogout}
               data-testid="logout-btn"
-              className="flex-1 justify-start text-slate-500 hover:text-red-600 hover:bg-red-50 text-xs"
+              className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-[#8B8F97] hover:text-red-400 hover:bg-red-500/10 transition-all duration-200 text-xs ${collapsed ? 'justify-center w-full' : 'flex-1'}`}
             >
-              <LogOut className="w-4 h-4 mr-1.5" />
-              {!collapsed && 'Sign Out'}
-            </Button>
-            <Button
-              variant="ghost" size="icon"
+              <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              {!collapsed && <span>Sign Out</span>}
+            </button>
+            <button
               onClick={() => setCollapsed(!collapsed)}
-              className="w-7 h-7 text-slate-400"
               data-testid="toggle-sidebar"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-[#8B8F97] hover:text-white hover:bg-white/[0.06] transition-all duration-200"
             >
-              {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-            </Button>
+              {collapsed ? <PanelLeft className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </aside>

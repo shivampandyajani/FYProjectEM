@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Activity, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, BarChart3, ShieldCheck } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -38,52 +38,64 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex" data-testid="login-page">
-      {/* Left - Image */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-slate-900">
-        <img
-          src="https://images.unsplash.com/photo-1521202850558-0110494d0457?w=1200&q=80"
-          alt="Architecture"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
-        />
-        <div className="relative z-10 flex flex-col justify-end p-12 text-white">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-lg bg-white/20 backdrop-blur flex items-center justify-center">
-              <Activity className="w-5 h-5 text-white" />
+      {/* Left Panel */}
+      <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden bg-[#1A1D23]">
+        <div className="absolute inset-0 opacity-[0.03]" style={{backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px'}} />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-500/10 rounded-full blur-[120px]" />
+        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
+          <div />
+          <div>
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center">
+                <BarChart3 className="w-5 h-5 text-white" strokeWidth={2} />
+              </div>
+              <span className="text-lg font-bold text-white/50" style={{ fontFamily: 'Outfit' }}>Workforce Analytics</span>
             </div>
-            <span className="text-2xl font-bold tracking-tight" style={{ fontFamily: 'Manrope' }}>PerforML</span>
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-white mb-5" style={{ fontFamily: 'Outfit' }}>
+              Data-Driven<br />People Decisions.
+            </h1>
+            <p className="text-base text-white/40 max-w-md leading-relaxed">
+              Predictive analytics, attrition modeling, and performance tracking — built for HR leaders who want clarity, not complexity.
+            </p>
+            <div className="mt-10 flex gap-6">
+              {[
+                { val: '1,470', label: 'Employees Tracked' },
+                { val: '84.3%', label: 'Model Accuracy' },
+                { val: '3 ML', label: 'Models Running' },
+              ].map(s => (
+                <div key={s.label}>
+                  <p className="text-xl font-bold text-teal-400" style={{ fontFamily: 'Outfit' }}>{s.val}</p>
+                  <p className="text-xs text-white/30 mt-0.5">{s.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight mb-4" style={{ fontFamily: 'Manrope' }}>
-            Workforce Intelligence.<br />Simplified.
-          </h1>
-          <p className="text-base text-white/70 max-w-md leading-relaxed">
-            Advanced analytics and machine learning to understand, predict, and improve workforce performance. Built for HR leaders and managers.
-          </p>
+          <p className="text-[11px] text-white/20">Internal Use Only &middot; Confidential</p>
         </div>
       </div>
 
-      {/* Right - Form */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 bg-[#F8FAFC]">
-        <div className="w-full max-w-md animate-fade-up">
-          {/* Mobile logo */}
+      {/* Right Panel */}
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 bg-[#F5F5F0]">
+        <div className="w-full max-w-[380px] animate-fade-up">
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
-            <div className="w-9 h-9 rounded-lg bg-blue-900 flex items-center justify-center">
-              <Activity className="w-4.5 h-4.5 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center">
+              <BarChart3 className="w-4.5 h-4.5 text-white" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-slate-900" style={{ fontFamily: 'Manrope' }}>PerforML</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-1" style={{ fontFamily: 'Manrope' }}>Welcome back</h2>
-          <p className="text-sm text-slate-500 mb-8">Sign in to access your analytics dashboard</p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#1A1D23] mb-1" style={{ fontFamily: 'Outfit' }}>Sign in</h2>
+          <p className="text-sm text-[#9DA1A9] mb-7">Access your analytics dashboard</p>
 
           {/* Role Tabs */}
-          <div className="flex gap-2 mb-6">
+          <div className="flex gap-2 mb-6 p-1 bg-white/60 rounded-xl">
             <button
               data-testid="tab-manager"
               onClick={() => fillDemo('manager')}
-              className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 py-2.5 px-4 rounded-lg text-[13px] font-semibold transition-all duration-200 ${
                 activeTab === 'manager'
-                  ? 'bg-blue-900 text-white'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  ? 'bg-[#1A1D23] text-white shadow-md'
+                  : 'text-[#7A7D85] hover:text-[#1A1D23]'
               }`}
             >
               Manager
@@ -91,10 +103,10 @@ export default function LoginPage() {
             <button
               data-testid="tab-employee"
               onClick={() => fillDemo('employee')}
-              className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 py-2.5 px-4 rounded-lg text-[13px] font-semibold transition-all duration-200 ${
                 activeTab === 'employee'
-                  ? 'bg-blue-900 text-white'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  ? 'bg-[#1A1D23] text-white shadow-md'
+                  : 'text-[#7A7D85] hover:text-[#1A1D23]'
               }`}
             >
               Employee
@@ -103,7 +115,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="username" className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <Label htmlFor="username" className="text-[11px] font-semibold text-[#7A7D85] uppercase tracking-[0.06em]">
                 {activeTab === 'manager' ? 'Username' : 'Employee ID'}
               </Label>
               <Input
@@ -111,12 +123,12 @@ export default function LoginPage() {
                 data-testid="login-username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder={activeTab === 'manager' ? 'Enter username' : 'Enter employee number'}
-                className="h-11 bg-white border-slate-200 focus:ring-2 focus:ring-blue-900"
+                placeholder={activeTab === 'manager' ? 'Enter username' : 'Enter your employee number'}
+                className="h-11 bg-white border-[#E5E5E0] focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 rounded-lg text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Password</Label>
+              <Label htmlFor="password" className="text-[11px] font-semibold text-[#7A7D85] uppercase tracking-[0.06em]">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -125,36 +137,35 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="h-11 bg-white border-slate-200 focus:ring-2 focus:ring-blue-900 pr-10"
+                  className="h-11 bg-white border-[#E5E5E0] focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 rounded-lg pr-10 text-sm"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
+                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9DA1A9] hover:text-[#5A5D65] transition-colors">
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-md" data-testid="login-error">{error}</p>}
+            {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg" data-testid="login-error">{error}</p>}
 
             <Button
               type="submit"
               data-testid="login-submit-btn"
               disabled={loading || !username || !password}
-              className="w-full h-11 bg-blue-900 hover:bg-blue-800 text-white font-medium text-sm"
+              className="w-full h-11 bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white font-semibold text-sm rounded-lg shadow-lg shadow-teal-500/20 transition-all duration-200"
             >
               {loading ? 'Signing in...' : 'Sign In'}
               {!loading && <ArrowRight className="w-4 h-4 ml-2" />}
             </Button>
           </form>
 
-          <div className="mt-6 p-4 bg-white rounded-lg border border-slate-200">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Demo Credentials</p>
-            <div className="space-y-1.5 text-xs text-slate-600">
-              <p><span className="font-medium text-slate-800">Manager:</span> admin / admin123</p>
-              <p><span className="font-medium text-slate-800">Employee:</span> Employee# / emp123</p>
+          <div className="mt-6 p-4 bg-white/60 rounded-xl">
+            <div className="flex items-center gap-1.5 mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+              <p className="text-[11px] font-semibold text-[#7A7D85] uppercase tracking-[0.04em]">Demo Access</p>
+            </div>
+            <div className="space-y-1 text-xs text-[#7A7D85]">
+              <p><span className="font-semibold text-[#1A1D23]">Manager:</span> admin / admin123</p>
+              <p><span className="font-semibold text-[#1A1D23]">Employee:</span> Employee# / emp123</p>
             </div>
           </div>
         </div>

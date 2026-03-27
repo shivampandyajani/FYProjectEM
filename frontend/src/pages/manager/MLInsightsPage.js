@@ -2,62 +2,52 @@ import { useState, useEffect } from 'react';
 import { mlAPI } from '../../lib/api';
 import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
-import { Brain, Target, Crosshair, Repeat, BarChart3, TrendingUp } from 'lucide-react';
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, AreaChart, Area
-} from 'recharts';
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Brain, Target, Crosshair, Repeat, BarChart3 } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 
-function MetricGauge({ label, value, icon: Icon, description, color = 'blue' }) {
+const C = { teal: '#0D9373', violet: '#7C3AED', orange: '#E8864A', blue: '#3B82F6', muted: '#C4C9D2' };
+const tipStyle = { fontSize: 11, borderRadius: 10, border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.12)' };
+
+function MetricGauge({ label, value, icon: Icon, description, color }) {
   const pct = Math.round(value * 100);
-  const colorMap = { blue: 'text-blue-900 bg-blue-50', green: 'text-emerald-700 bg-emerald-50', amber: 'text-amber-600 bg-amber-50' };
   return (
     <div className="text-center">
-      <div className="relative inline-flex items-center justify-center w-24 h-24 mb-3">
-        <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
-          <circle cx="48" cy="48" r="40" fill="none" stroke="#E2E8F0" strokeWidth="6" />
-          <circle cx="48" cy="48" r="40" fill="none" stroke="#1E3A8A" strokeWidth="6"
-            strokeDasharray={`${pct * 2.51} ${251 - pct * 2.51}`} strokeLinecap="round" />
+      <div className="relative inline-flex items-center justify-center w-[88px] h-[88px] mb-3">
+        <svg className="w-[88px] h-[88px] -rotate-90" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="36" fill="none" stroke="#ECECEA" strokeWidth="5" />
+          <circle cx="44" cy="44" r="36" fill="none" stroke={color} strokeWidth="5"
+            strokeDasharray={`${pct * 2.26} ${226 - pct * 2.26}`} strokeLinecap="round" />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-lg font-bold text-slate-900" style={{ fontFamily: 'Manrope' }}>{pct}%</span>
-        </div>
+        <span className="absolute text-[17px] font-bold text-[#1A1D23]" style={{ fontFamily: 'Outfit' }}>{pct}%</span>
       </div>
-      <div className="flex items-center justify-center gap-1.5 mb-1">
-        <Icon className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.5} />
-        <p className="text-sm font-semibold text-slate-800">{label}</p>
+      <div className="flex items-center justify-center gap-1.5 mb-0.5">
+        <Icon className="w-3.5 h-3.5" style={{ color }} strokeWidth={1.75} />
+        <p className="text-[13px] font-semibold text-[#1A1D23]">{label}</p>
       </div>
-      <p className="text-xs text-slate-500">{description}</p>
+      <p className="text-[11px] text-[#9DA1A9] leading-tight max-w-[140px] mx-auto">{description}</p>
     </div>
   );
 }
 
-function ConfusionMatrix({ matrix, title }) {
+function ConfusionMatrix({ matrix }) {
   if (!matrix) return null;
   const labels = ['Stayed', 'Left'];
   return (
-    <div>
-      <h4 className="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wide">{title}</h4>
-      <div className="inline-grid grid-cols-3 gap-0 text-center">
-        <div />
-        <div className="text-xs font-medium text-slate-500 pb-2">Predicted Stay</div>
-        <div className="text-xs font-medium text-slate-500 pb-2">Predicted Leave</div>
-        {matrix.map((row, i) => (
-          <>
-            <div key={`label-${i}`} className="text-xs font-medium text-slate-500 pr-3 flex items-center justify-end">
-              Actual {labels[i]}
-            </div>
-            {row.map((val, j) => (
-              <div key={`${i}-${j}`} className={`w-16 h-12 flex items-center justify-center text-sm font-bold rounded-md mx-0.5 my-0.5 ${
-                i === j ? 'bg-blue-900 text-white' : 'bg-slate-100 text-slate-700'
-              }`}>
-                {val}
-              </div>
-            ))}
-          </>
-        ))}
-      </div>
+    <div className="inline-grid grid-cols-3 gap-0 text-center">
+      <div />
+      <div className="text-[10px] font-semibold text-[#9DA1A9] pb-1.5">Pred. Stay</div>
+      <div className="text-[10px] font-semibold text-[#9DA1A9] pb-1.5">Pred. Leave</div>
+      {matrix.map((row, i) => (
+        <div key={i} className="contents">
+          <div className="text-[10px] font-semibold text-[#9DA1A9] pr-2 flex items-center justify-end">Act. {labels[i]}</div>
+          {row.map((val, j) => (
+            <div key={j} className={`w-14 h-11 flex items-center justify-center text-[13px] font-bold rounded-lg mx-0.5 my-0.5 ${
+              i === j ? 'bg-teal-600 text-white' : 'bg-[#F5F5F0] text-[#5A5D65]'
+            }`}>{val}</div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -66,33 +56,25 @@ export default function MLInsightsPage() {
   const [data, setData] = useState(null);
   const [activeModel, setActiveModel] = useState('gradient_boosting');
 
-  useEffect(() => {
-    mlAPI.insights().then(r => setData(r.data));
-  }, []);
+  useEffect(() => { mlAPI.insights().then(r => setData(r.data)); }, []);
 
-  if (!data) return <div className="flex items-center justify-center h-96"><div className="w-8 h-8 border-2 border-blue-900 border-t-transparent rounded-full animate-spin" /></div>;
+  if (!data) return <div className="flex items-center justify-center h-[60vh]"><div className="w-7 h-7 border-[2.5px] border-teal-600 border-t-transparent rounded-full animate-spin" /></div>;
 
-  const modelNames = {
-    gradient_boosting: 'Gradient Boosting',
-    random_forest: 'Random Forest',
-    logistic_regression: 'Logistic Regression'
-  };
-
-  const modelDescriptions = {
-    gradient_boosting: 'Our primary model. Learns from patterns in employee data step-by-step, getting more accurate with each iteration. Best for capturing complex relationships.',
-    random_forest: 'Combines many decision trees to make predictions. Great at handling diverse data types and reducing overfitting.',
-    logistic_regression: 'A straightforward statistical model. Provides clear, interpretable results showing which factors increase attrition risk.'
+  const modelNames = { gradient_boosting: 'Gradient Boosting', random_forest: 'Random Forest', logistic_regression: 'Logistic Regression' };
+  const modelDesc = {
+    gradient_boosting: 'Our primary model. It learns from employee data in steps, building stronger predictions with each iteration. Best at capturing complex patterns that other models miss.',
+    random_forest: 'Combines hundreds of decision trees to make predictions. Great at handling varied data types while resisting overfitting and noise.',
+    logistic_regression: 'A transparent statistical model offering the clearest interpretability. Shows exactly which factors push attrition risk up or down.'
   };
 
   const metrics = data.metrics[activeModel];
   const featureImp = data.feature_importance[activeModel] || data.feature_importance['gradient_boosting'] || [];
   const cm = data.confusion_matrices[activeModel];
   const roc = data.roc_data[activeModel];
+  const rocData = roc ? roc.fpr.map((f, i) => ({ fpr: f, tpr: roc.tpr[i] })) : [];
 
-  const rocChartData = roc ? roc.fpr.map((f, i) => ({ fpr: f, tpr: roc.tpr[i] })) : [];
-
-  const allModelsComparison = Object.entries(data.metrics).map(([key, m]) => ({
-    model: modelNames[key] || key,
+  const comparison = Object.entries(data.metrics).map(([key, m]) => ({
+    model: modelNames[key],
     Accuracy: +(m.accuracy * 100).toFixed(1),
     Precision: +(m.precision * 100).toFixed(1),
     Recall: +(m.recall * 100).toFixed(1),
@@ -101,17 +83,17 @@ export default function MLInsightsPage() {
 
   return (
     <div data-testid="ml-insights-page">
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900" style={{ fontFamily: 'Manrope' }}>Model Insights</h1>
-        <p className="text-sm text-slate-500 mt-1">How our prediction models perform and what drives their decisions</p>
+      <div className="mb-7">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1A1D23]" style={{ fontFamily: 'Outfit' }}>Model Insights</h1>
+        <p className="text-sm text-[#9DA1A9] mt-1">Understand how our ML models predict attrition and what drives their decisions</p>
       </div>
 
-      {/* Model Selector Tabs */}
+      {/* Model Tabs */}
       <Tabs value={activeModel} onValueChange={setActiveModel} className="mb-6">
-        <TabsList className="bg-white border border-slate-200 p-1 h-auto">
+        <TabsList className="bg-white/60 border border-[#E5E5E0] p-1 h-auto rounded-xl">
           {Object.entries(modelNames).map(([key, name]) => (
             <TabsTrigger key={key} value={key} data-testid={`model-tab-${key}`}
-              className="text-xs font-medium px-4 py-2 data-[state=active]:bg-blue-900 data-[state=active]:text-white rounded-md">
+              className="text-xs font-semibold px-4 py-2.5 data-[state=active]:bg-[#1A1D23] data-[state=active]:text-white rounded-lg transition-all">
               {name}
             </TabsTrigger>
           ))}
@@ -119,123 +101,111 @@ export default function MLInsightsPage() {
       </Tabs>
 
       {/* Model Description */}
-      <Card className="bg-white border border-slate-200 mb-6 animate-fade-up">
+      <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl mb-6 animate-fade-up">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
-              <Brain className="w-4.5 h-4.5 text-blue-900" strokeWidth={1.5} />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center shrink-0">
+              <Brain className="w-4 h-4 text-white" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-800 mb-1" style={{ fontFamily: 'Manrope' }}>{modelNames[activeModel]}</h3>
-              <p className="text-sm text-slate-500 leading-relaxed">{modelDescriptions[activeModel]}</p>
-              {metrics.cv_mean && (
-                <p className="text-xs text-slate-400 mt-2">Cross-validation score: {(metrics.cv_mean * 100).toFixed(1)}% (±{(metrics.cv_std * 100).toFixed(1)}%)</p>
-              )}
+              <h3 className="text-[14px] font-bold text-[#1A1D23]" style={{ fontFamily: 'Outfit' }}>{modelNames[activeModel]}</h3>
+              <p className="text-[13px] text-[#7A7D85] leading-relaxed mt-0.5">{modelDesc[activeModel]}</p>
+              {metrics.cv_mean && <p className="text-[11px] text-[#C4C9D2] mt-1.5">Cross-validation F1: {(metrics.cv_mean * 100).toFixed(1)}% (±{(metrics.cv_std * 100).toFixed(1)}%)</p>}
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Metrics Gauges */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '50ms' }}>
-          <CardContent className="p-5 flex justify-center">
-            <MetricGauge icon={Target} label="Accuracy" value={metrics.accuracy} description="Overall correctness" />
-          </CardContent>
+      {/* Metric Gauges */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '50ms' }}>
+          <CardContent className="p-5 flex justify-center"><MetricGauge icon={Target} label="Accuracy" value={metrics.accuracy} description="Overall prediction correctness" color={C.teal} /></CardContent>
         </Card>
-        <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '100ms' }}>
-          <CardContent className="p-5 flex justify-center">
-            <MetricGauge icon={Crosshair} label="Precision" value={metrics.precision} description="When it predicts 'leaving', how often correct" />
-          </CardContent>
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '100ms' }}>
+          <CardContent className="p-5 flex justify-center"><MetricGauge icon={Crosshair} label="Precision" value={metrics.precision} description="When flagged, how often correct" color={C.violet} /></CardContent>
         </Card>
-        <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '150ms' }}>
-          <CardContent className="p-5 flex justify-center">
-            <MetricGauge icon={Repeat} label="Recall" value={metrics.recall} description="Of those who left, how many caught" />
-          </CardContent>
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '150ms' }}>
+          <CardContent className="p-5 flex justify-center"><MetricGauge icon={Repeat} label="Recall" value={metrics.recall} description="Of those who left, how many caught" color={C.orange} /></CardContent>
         </Card>
-        <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '200ms' }}>
-          <CardContent className="p-5 flex justify-center">
-            <MetricGauge icon={BarChart3} label="F1 Score" value={metrics.f1_score} description="Balance of precision & recall" />
-          </CardContent>
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
+          <CardContent className="p-5 flex justify-center"><MetricGauge icon={BarChart3} label="F1 Score" value={metrics.f1_score} description="Balance between precision & recall" color={C.blue} /></CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         {/* Feature Importance */}
-        <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '250ms' }}>
+        <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '250ms' }}>
           <CardContent className="p-5">
-            <h3 className="text-sm font-semibold text-slate-800 mb-1" style={{ fontFamily: 'Manrope' }}>What Matters Most</h3>
-            <p className="text-xs text-slate-500 mb-4">Top factors the model uses to predict attrition</p>
+            <p className="text-xs font-semibold text-[#7A7D85] uppercase tracking-wide mb-1">What Drives Predictions</p>
+            <p className="text-[11px] text-[#9DA1A9] mb-4">Top factors the model weighs most heavily</p>
             <ResponsiveContainer width="100%" height={380}>
               <BarChart data={featureImp.slice(0, 10)} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="feature" type="category" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} width={160} />
-                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #E2E8F0' }} formatter={(v) => v.toFixed(4)} />
-                <Bar dataKey="importance" fill="#1E3A8A" radius={[0, 4, 4, 0]} barSize={16} name="Importance" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECECEA" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 10, fill: '#9DA1A9' }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="feature" type="category" tick={{ fontSize: 10, fill: '#7A7D85' }} axisLine={false} tickLine={false} width={155} />
+                <Tooltip contentStyle={tipStyle} formatter={(v) => v.toFixed(4)} />
+                <Bar dataKey="importance" fill={C.teal} radius={[0, 6, 6, 0]} barSize={14} name="Importance" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* ROC Curve + Confusion Matrix */}
-        <div className="space-y-6">
+        <div className="space-y-4">
+          {/* ROC */}
           {roc && (
-            <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '300ms' }}>
+            <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '300ms' }}>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-800" style={{ fontFamily: 'Manrope' }}>ROC Curve</h3>
-                    <p className="text-xs text-slate-500">Model's ability to distinguish between classes</p>
+                    <p className="text-xs font-semibold text-[#7A7D85] uppercase tracking-wide">ROC Curve</p>
+                    <p className="text-[11px] text-[#9DA1A9]">Ability to distinguish leavers from stayers</p>
                   </div>
-                  <Badge className="bg-blue-50 text-blue-900 border-blue-200 text-xs">AUC: {roc.auc.toFixed(3)}</Badge>
+                  <Badge className="bg-teal-50 text-teal-700 border-teal-200/50 text-[11px]">AUC: {roc.auc.toFixed(3)}</Badge>
                 </div>
-                <ResponsiveContainer width="100%" height={200}>
-                  <AreaChart data={rocChartData}>
+                <ResponsiveContainer width="100%" height={180}>
+                  <AreaChart data={rocData}>
                     <defs>
-                      <linearGradient id="rocGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#1E3A8A" stopOpacity={0.2} />
-                        <stop offset="95%" stopColor="#1E3A8A" stopOpacity={0} />
+                      <linearGradient id="rocG" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={C.teal} stopOpacity={0.2} />
+                        <stop offset="95%" stopColor={C.teal} stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                    <XAxis dataKey="fpr" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} label={{ value: 'False Positive Rate', position: 'insideBottom', offset: -5, fontSize: 10, fill: '#94A3B8' }} />
-                    <YAxis tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} label={{ value: 'True Positive Rate', angle: -90, position: 'insideLeft', fontSize: 10, fill: '#94A3B8' }} />
-                    <Line type="monotone" dataKey="tpr" stroke="#E2E8F0" strokeDasharray="5 5" dot={false} />
-                    <Area type="monotone" dataKey="tpr" stroke="#1E3A8A" fill="url(#rocGrad)" strokeWidth={2} dot={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ECECEA" />
+                    <XAxis dataKey="fpr" tick={{ fontSize: 9, fill: '#C4C9D2' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 9, fill: '#C4C9D2' }} axisLine={false} tickLine={false} />
+                    <Area type="monotone" dataKey="tpr" stroke={C.teal} fill="url(#rocG)" strokeWidth={2.5} dot={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
           )}
 
-          <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '350ms' }}>
+          {/* Confusion Matrix */}
+          <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '350ms' }}>
             <CardContent className="p-5">
-              <h3 className="text-sm font-semibold text-slate-800 mb-1" style={{ fontFamily: 'Manrope' }}>Prediction Results</h3>
-              <p className="text-xs text-slate-500 mb-4">How the model classifies employees</p>
-              <div className="flex justify-center">
-                <ConfusionMatrix matrix={cm} title="" />
-              </div>
+              <p className="text-xs font-semibold text-[#7A7D85] uppercase tracking-wide mb-1">Prediction Breakdown</p>
+              <p className="text-[11px] text-[#9DA1A9] mb-4">Confusion matrix: correct vs incorrect classifications</p>
+              <div className="flex justify-center"><ConfusionMatrix matrix={cm} /></div>
             </CardContent>
           </Card>
         </div>
       </div>
 
       {/* Model Comparison */}
-      <Card className="bg-white border border-slate-200 animate-fade-up" style={{ animationDelay: '400ms' }}>
+      <Card className="bg-white/80 border-0 shadow-[0_1px_3px_rgba(0,0,0,0.04)] rounded-xl animate-fade-up" style={{ animationDelay: '400ms' }}>
         <CardContent className="p-5">
-          <h3 className="text-sm font-semibold text-slate-800 mb-1" style={{ fontFamily: 'Manrope' }}>Model Comparison</h3>
-          <p className="text-xs text-slate-500 mb-4">Side-by-side performance of all three models</p>
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={allModelsComparison}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-              <XAxis dataKey="model" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} unit="%" domain={[0, 100]} />
-              <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #E2E8F0' }} formatter={(v) => `${v}%`} />
-              <Bar dataKey="Accuracy" fill="#1E3A8A" radius={[4, 4, 0, 0]} barSize={18} />
-              <Bar dataKey="Precision" fill="#3B82F6" radius={[4, 4, 0, 0]} barSize={18} />
-              <Bar dataKey="Recall" fill="#60A5FA" radius={[4, 4, 0, 0]} barSize={18} />
-              <Bar dataKey="F1" fill="#93C5FD" radius={[4, 4, 0, 0]} barSize={18} />
+          <p className="text-xs font-semibold text-[#7A7D85] uppercase tracking-wide mb-1">Model Comparison</p>
+          <p className="text-[11px] text-[#9DA1A9] mb-4">Side-by-side performance metrics of all three models</p>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={comparison}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#ECECEA" vertical={false} />
+              <XAxis dataKey="model" tick={{ fontSize: 10, fill: '#9DA1A9' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: '#9DA1A9' }} axisLine={false} tickLine={false} unit="%" domain={[0, 100]} />
+              <Tooltip contentStyle={tipStyle} formatter={(v) => `${v}%`} />
+              <Bar dataKey="Accuracy" fill={C.teal} radius={[4, 4, 0, 0]} barSize={16} />
+              <Bar dataKey="Precision" fill={C.violet} radius={[4, 4, 0, 0]} barSize={16} />
+              <Bar dataKey="Recall" fill={C.orange} radius={[4, 4, 0, 0]} barSize={16} />
+              <Bar dataKey="F1" fill={C.blue} radius={[4, 4, 0, 0]} barSize={16} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

@@ -1,0 +1,76 @@
+{
+  "theme": "light",
+  "archetype": "Archetype 4 (Swiss & High-Contrast - Elevated Professional Variant)",
+  "colors": {
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "primary": "#1E3A8A",
+    "primary_hover": "#1D4ED8",
+    "secondary": "#E2E8F0",
+    "text_primary": "#0F172A",
+    "text_secondary": "#64748B",
+    "success": "#059669",
+    "warning": "#D97706",
+    "danger": "#DC2626",
+    "border": "#E2E8F0"
+  },
+  "typography": {
+    "font_heading": "Manrope",
+    "font_body": "IBM Plex Sans",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-black tracking-tight text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight text-slate-900",
+      "h3": "text-xl font-semibold tracking-tight text-slate-800",
+      "h4": "text-lg font-medium text-slate-800",
+      "body": "text-sm text-slate-600 leading-relaxed",
+      "small": "text-xs font-medium tracking-[0.02em] text-slate-500 uppercase"
+    }
+  },
+  "spacing_and_layout": {
+    "general": "Bento Grid (Control Room Grid). High data density. grid-cols-1 md:grid-cols-3 lg:grid-cols-4 lg:grid-cols-12 gap-6.",
+    "container": "mx-auto w-full p-4 lg:p-8",
+    "card": "p-5 rounded-lg",
+    "border_radius": "rounded-lg (8px)",
+    "surfaces": "Flat white background, 1px border-slate-200, no drop shadows by default. Use shadow-sm only on interactive elements, dropdowns, or floating navs."
+  },
+  "components": {
+    "buttons": "Flat, sharp edges or subtle 6px radius. Primary buttons: bg-blue-900 text-white hover:bg-blue-800. Secondary: bg-transparent border border-slate-200 text-slate-700 hover:bg-slate-50.",
+    "cards": "bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col h-full.",
+    "inputs": "Shadcn UI base. h-10 px-3 bg-white border border-slate-200 rounded-md focus:ring-2 focus:ring-blue-900 focus:border-transparent text-sm.",
+    "charts": "Recharts. Minimalist. Remove heavy grid lines (use dashed very light grey #F1F5F9). Use primary blue for main data series, soft grey for background/comparison series. AreaCharts should use subtle gradient fills.",
+    "tables": "Dense. text-sm. border-b border-slate-100. Table headers should be text-xs uppercase text-slate-500 font-semibold bg-slate-50/50.",
+    "navigation": "Sidebar navigation (left) for desktop, fixed top header for mobile. Prominent explicitly labeled menus: 'Overview', 'Employees', 'Performance Trends', 'Leaderboard', 'ML Settings'."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Cards subtly lift (-translate-y-[2px]) and gain shadow-md. Borders darken slightly. Buttons must always have clear hover colors.",
+    "transitions": "transition-all duration-200 ease-out",
+    "page_load": "Staggered fade-up for dashboard widgets (framer-motion)."
+  },
+  "media_and_images": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1521202850558-0110494d0457?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGFyY2hpdGVjdHVyZSUyMHdoaXRlfGVufDB8fHx8MTc3NDYwNTI5MHww&ixlib=rb-4.1.0&q=85",
+      "description": "Minimalist white concrete architectural frame used for login page split-screen background."
+    },
+    "employee_avatars": [
+      "https://images.pexels.com/photos/6326063/pexels-photo-6326063.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=150&w=150",
+      "https://images.pexels.com/photos/36053652/pexels-photo-36053652.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=150&w=150",
+      "https://images.unsplash.com/photo-1595436222774-4b1cd819aada?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMHBlcnNvbnxlbnwwfHx8fDE3NzQ2MDUyNzl8MA&ixlib=rb-4.1.0&q=85"
+    ],
+    "brand_logo": {
+      "url": "mocked",
+      "description": "Mocked logo via Lucide icons (e.g., Activity or TrendingUp icon + 'PerforML' text). DO NOT USE PLACEHOLDER URLS."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Build a robust sidebar navigation layout with explicitly labeled menus: 'Dashboard', 'Directory', 'Performance Analytics', 'Leaderboard'. Ensure clear separation between Manager and Employee views.",
+    "Implement two user roles (Manager, Employee) accessible via a clean Login screen with a split layout. Use the abstract architecture image on one side.",
+    "For the ML Model Insights, dedicate a specific prominent card or section showing Gradient Boosting metrics (Accuracy, Precision, Recall) translated into non-technical terms (e.g., 'Model Confidence: 94%'). Use circular progress gauges or minimal stat cards.",
+    "Display Time Series data heavily using interactive line and area charts (Recharts) with clean, minimal tooltips. Emphasize historical performance vs predicted future performance (perhaps using dashed lines for predictions).",
+    "The UI should feel like a PowerBI dashboard: dense, data-rich, but highly breathable through ample padding inside cards and strict grid alignment.",
+    "Ensure the Leaderboard displays top performers cleanly, utilizing avatars, rank numbers, and performance delta indicators.",
+    "Include an 'Attrition Risk' indicator on employee profiles (e.g., Low/Medium/High risk tags).",
+    "Use Phosphor icons or Lucide React for consistent iconography. Keep stroke weights at 1.5px.",
+    "All interactive elements MUST include data-testid attributes for testing.",
+    "Use .js files. Never assume missing data—mock it robustly within the components if real endpoints don't exist yet."
+  ]
+}
